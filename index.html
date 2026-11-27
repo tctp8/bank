@@ -31,7 +31,12 @@
     .year-filter-box { background: #f7faff; border: 1px solid #dbe7f5; border-radius: 16px; padding: 14px 20px; margin-bottom: 20px; }
     .year-filter-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
     .year-filter-head .title { font-weight: 600; color: #1e3a5f; font-size: 15px; }
-    .year-filter-actions { display: flex; gap: 8px; margin-left: auto; }
+    .year-filter-actions { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+    .random-header-btn { background: #1e3a5f; color: white; border: none; border-radius: 40px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+    .random-header-btn:hover { background: #2a4b75; }
+    .random-header-panel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cddef0; }
+    .random-header-chip { display: inline-flex; align-items: center; background: white; border: 1.5px solid #b8cbe0; color: #2a405c; border-radius: 40px; padding: 6px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; user-select: none; }
+    .random-header-chip:hover { background: #eef5ff; border-color: #3a6ea5; }
     .year-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .year-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; background: white; border: 1.5px solid #b8cbe0; color: #2a405c; border-radius: 40px; padding: 6px 14px 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; user-select: none; }
     .year-chip .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #9bb7d4; background: white; display: inline-block; transition: 0.15s; }
@@ -70,11 +75,6 @@
     .year-picker-chip { display: inline-flex; align-items: center; gap: 6px; background: white; border: 1.5px solid #c4a9de; color: #5e3a7a; border-radius: 40px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; user-select: none; }
     .year-picker-chip:hover { background: #ede0f7; border-color: #7a4a9e; }
     .year-picker-chip .year-count { background: #ede0f7; color: #5e3a7a; border-radius: 20px; padding: 1px 8px; font-size: 12px; }
-    .random-picker-panel { background: #f0f9f4; border: 1.5px solid #a9d9c0; border-radius: 14px; padding: 14px 18px; margin-top: 8px; }
-    .random-picker-title { font-size: 14px; font-weight: 600; color: #2e6b4a; margin-bottom: 10px; }
-    .random-picker-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .random-picker-chip { display: inline-flex; align-items: center; gap: 6px; background: white; border: 1.5px solid #a9d9c0; color: #2e6b4a; border-radius: 40px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s; user-select: none; }
-    .random-picker-chip:hover { background: #e0f2e8; border-color: #2e6b4a; }
     .quiz-area { background: #ffffff; border-radius: 20px; padding: 10px 0 20px 0; }
     .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
     .quiz-progress { font-size: 15px; color: #3a6ea5; font-weight: 600; background: #eef5ff; padding: 6px 16px; border-radius: 40px; }
@@ -160,9 +160,14 @@
       <div class="year-filter-actions">
         <button class="small-btn" id="selectAllYearsBtn" type="button">全選</button>
         <button class="small-btn" id="clearAllYearsBtn" type="button">全不選</button>
+        <button class="random-header-btn" id="randomHeaderBtn" type="button">🎲 隨機出題</button>
       </div>
     </div>
     <div class="year-chips" id="yearChips"></div>
+    <div class="random-header-panel hidden" id="randomHeaderPanel">
+      <div class="random-header-chip" data-count="10">隨機 10 題（依勾選年份）</div>
+      <div class="random-header-chip" data-count="50">隨機 50 題（依勾選年份）</div>
+    </div>
   </div>
 
   <div id="chapterSection" class="chapter-section hidden">
@@ -182,20 +187,10 @@
         <button class="practice-btn" id="practiceYearBtn" type="button">
           📅 依年份出 100 題
         </button>
-        <button class="practice-btn" id="practiceRandomBtn" type="button">
-          🎲 隨機出題
-        </button>
       </div>
       <div class="year-picker-panel hidden" id="yearPickerPanel">
         <div class="year-picker-title">請選擇年份（該年份照順序取前 100 題，每頁 10 題）：</div>
         <div class="year-picker-chips" id="yearPickerChips"></div>
-      </div>
-      <div class="random-picker-panel hidden" id="randomPickerPanel">
-        <div class="random-picker-title">請選擇隨機題數（從全部題目中隨機抽取）：</div>
-        <div class="random-picker-chips" id="randomPickerChips">
-          <div class="random-picker-chip" data-count="10">10 題</div>
-          <div class="random-picker-chip" data-count="50">50 題</div>
-        </div>
       </div>
     </div>
   </div>
@@ -332,6 +327,8 @@
   const yearChips = document.getElementById('yearChips');
   const selectAllYearsBtn = document.getElementById('selectAllYearsBtn');
   const clearAllYearsBtn = document.getElementById('clearAllYearsBtn');
+  const randomHeaderBtn = document.getElementById('randomHeaderBtn');
+  const randomHeaderPanel = document.getElementById('randomHeaderPanel');
 
   const chapterSection = document.getElementById('chapterSection');
   const numberChapterGrid = document.getElementById('numberChapterGrid');
@@ -340,11 +337,8 @@
   const practiceImageBtn = document.getElementById('practiceImageBtn');
   const practiceImageCount = document.getElementById('practiceImageCount');
   const practiceYearBtn = document.getElementById('practiceYearBtn');
-  const practiceRandomBtn = document.getElementById('practiceRandomBtn');
   const yearPickerPanel = document.getElementById('yearPickerPanel');
   const yearPickerChips = document.getElementById('yearPickerChips');
-  const randomPickerPanel = document.getElementById('randomPickerPanel');
-  const randomPickerChips = document.getElementById('randomPickerChips');
 
   const quizSection = document.getElementById('quizSection');
   const questionContainer = document.getElementById('questionContainer');
@@ -398,6 +392,23 @@
     renderYearChips();
   });
 
+  // 隨機出題（最上方，依勾選年份）
+  randomHeaderBtn.addEventListener('click', function() {
+    randomHeaderPanel.classList.toggle('hidden');
+  });
+
+  randomHeaderPanel.addEventListener('click', function(e) {
+    const chip = e.target.closest('.random-header-chip');
+    if (!chip) return;
+    const count = parseInt(chip.dataset.count, 10);
+    if (isNaN(count)) return;
+    if (selectedYears.size === 0) {
+      alert('請至少勾選一個年份，才能隨機出題');
+      return;
+    }
+    startRandomFromFiltered(count);
+  });
+
   numberChapterGrid.addEventListener('click', function(e) {
     const item = e.target.closest('.chapter-item');
     if (!item || item.classList.contains('disabled')) return;
@@ -417,16 +428,10 @@
   });
 
   practiceYearBtn.addEventListener('click', function() {
-    randomPickerPanel.classList.add('hidden');
     yearPickerPanel.classList.toggle('hidden');
     if (!yearPickerPanel.classList.contains('hidden')) {
       renderYearPicker();
     }
-  });
-
-  practiceRandomBtn.addEventListener('click', function() {
-    yearPickerPanel.classList.add('hidden');
-    randomPickerPanel.classList.toggle('hidden');
   });
 
   yearPickerChips.addEventListener('click', function(e) {
@@ -434,13 +439,6 @@
     if (!chip) return;
     const year = chip.dataset.year;
     if (year) startQuiz('year100', year);
-  });
-
-  randomPickerChips.addEventListener('click', function(e) {
-    const chip = e.target.closest('.random-picker-chip');
-    if (!chip) return;
-    const count = parseInt(chip.dataset.count, 10);
-    if (!isNaN(count)) startQuiz('random', count);
   });
 
   questionContainer.addEventListener('click', function(e) {
@@ -719,6 +717,25 @@
     return a;
   }
 
+  // 依目前勾選年份隨機出題
+  function startRandomFromFiltered(count) {
+    const pool = filteredBank.slice();
+    if (pool.length === 0) {
+      alert('目前勾選的年份沒有題目');
+      return;
+    }
+    const shuffled = shuffleArray(pool);
+    fullQuestions = shuffled.slice(0, Math.min(count, shuffled.length));
+
+    currentMode = 'random';
+    currentChapter = '';
+    currentYear = '';
+    forcePageSize = null;
+    pageSize = perPageSelect.value;
+
+    launchQuiz();
+  }
+
   function startQuiz(mode, param) {
     currentMode = mode;
     forcePageSize = null;
@@ -743,16 +760,12 @@
       fullQuestions = yearQuestions.slice(0, 100);
       forcePageSize = 10;
       pageSize = '10';
-    } else if (mode === 'random') {
-      currentChapter = '';
-      currentYear = '';
-      const count = param;
-      const shuffled = shuffleArray(questionBank);
-      fullQuestions = shuffled.slice(0, Math.min(count, shuffled.length));
-      forcePageSize = null;
-      pageSize = perPageSelect.value;
     }
 
+    launchQuiz();
+  }
+
+  function launchQuiz() {
     if (fullQuestions.length === 0) {
       alert('此模式目前沒有題目');
       return;
@@ -981,7 +994,7 @@
     pageActions.innerHTML = '';
     quizProgress.textContent = '';
     yearPickerPanel.classList.add('hidden');
-    randomPickerPanel.classList.add('hidden');
+    randomHeaderPanel.classList.add('hidden');
   }
 
   function escapeHtml(str) {
@@ -1003,7 +1016,7 @@
   finishSection.classList.add('hidden');
   uploadCompact.classList.add('hidden');
   yearPickerPanel.classList.add('hidden');
-  randomPickerPanel.classList.add('hidden');
+  randomHeaderPanel.classList.add('hidden');
 </script>
 </body>
 </html>
