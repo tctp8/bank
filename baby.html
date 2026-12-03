@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小兒流程｜公式・查表・插管・藥物測驗系統</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-soft: #d1fae5;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      color: #fff;
+      padding: 16px;
+      border-bottom: 3px solid var(--primary);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-inner h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .header-inner p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: flex;
+      background: rgba(255,255,255,0.12);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: #064e3b;
+    }
+
+    /* Sticky / Frozen Reference Bar */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      padding: 10px 16px;
+    }
+    .sticky-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .sticky-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+    .sticky-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .chip-age { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .chip-wt { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .mode-tag {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tag-practice { background: var(--primary-soft); color: var(--primary-dark); }
+    .tag-exam { background: var(--danger-soft); color: var(--danger); }
+
+    main {
+      max-width: 1100px;
+      margin: 16px auto 64px;
+      padding: 0 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    /* Generator Controls */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px; /* Prevent iOS auto-zoom */
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Direct Tap Segmented Buttons */
+    .tap-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tap-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+    .tap-btn:hover { background: var(--surface-2); }
+    .tap-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #0369a1;
+      font-weight: 700;
+    }
+    .tap-group.vertical {
+      flex-direction: column;
+    }
+    .tap-group.vertical .tap-btn {
+      text-align: left;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    .scope-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .scope-checks label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 36px;
+    }
+    .scope-checks input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* Question Sections */
+    .q-section {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .q-sec-head {
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .head-basic { background: var(--accent-soft); color: #0369a1; }
+    .head-intub { background: var(--purple-soft); color: var(--purple); }
+    .head-drugs { background: var(--warn-soft); color: #b45309; }
+
+    .q-sec-foot {
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .part-score {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .btn-part-grade {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-part-grade:hover { background: var(--primary-dark); }
+
+    .q-list {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .q-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .q-item.correct {
+      border-color: #34d399;
+      background: #ecfdf5;
+    }
+    .q-item.wrong {
+      border-color: #f87171;
+      background: #fef2f2;
+    }
+    .q-label {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .q-hint {
+      font-size: 0.8rem;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .q-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-input-row input {
+      width: 100%;
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px; /* Prevent iOS auto-zoom */
+      background: #fff;
+    }
+    .q-unit {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Dual Inputs for 1st/2nd doses */
+    .dual-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .sub-field-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .q-feedback {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .fb-ok { color: #047857; }
+    .fb-err { color: #b91c1c; }
+
+    /* Submit & Score Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .score-box {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+    .hidden { display: none !important; }
+
+    /* Mobile & Tablet Breakpoints */
+    @media (max-width: 768px) {
+      .q-list {
+        grid-template-columns: 1fr;
+      }
+      .dual-inputs {
+        grid-template-columns: 1fr;
+      }
+      .sticky-chip {
+        font-size: 0.84rem;
+        padding: 4px 10px;
+      }
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1> 小兒流程｜公式・查表・插管・藥物測驗</h1>
+        <p>支援手機／平板操作・直覺點選・多劑量雙空格・頂部凍結參考列</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="難度模式切換">
+        <button type="button" class="mode-btn active" id="btnPractice">練習版（有公式）</button>
+        <button type="button" class="mode-btn" id="btnExam">測驗版（無公式）</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頂部浮動凍結列：年齡與體重隨時可見 -->
+  <div class="sticky-bar" id="stickyBar">
+    <div class="sticky-inner">
+      <div class="sticky-info">
+        <span class="sticky-chip chip-age" id="stickyAge">病人：4 歲兒童</span>
+        <span class="sticky-chip chip-wt" id="stickyWeight">應有體重：16 kg</span>
+      </div>
+      <span class="mode-tag tag-practice" id="bannerModeTag">練習版：顯示公式提示</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- 出題設定區 -->
+    <section class="panel">
+      <div class="panel-title">題目參數設定（手動輸入或隨機產生）</div>
+      <div class="gen-grid">
+        <div class="field">
+          <label>年齡單位（直接點選）</label>
+          <div class="tap-group" id="unitTapGroup">
+            <button type="button" class="tap-btn active" data-unit="year">歲（1 ~ 12 歲）</button>
+            <button type="button" class="tap-btn" data-unit="month">月齡（1 ~ 12 個月）</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ageInput">手動輸入數值（1 ~ 12）</label>
+          <input type="number" inputmode="numeric" id="ageInput" min="1" max="12" value="4" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnManual">套用年齡出題</button>
+          <button type="button" class="btn btn-accent" id="btnRandom">🎲 隨機出題</button>
+        </div>
+      </div>
+
+      <div class="scope-checks">
+        <span>測驗範圍：</span>
+        <label><input type="checkbox" id="chkBasic" checked /> 體重・生命徵象・輸液公式</label>
+        <label><input type="checkbox" id="chkIntub" checked /> 插管號數・深度・氣道處置</label>
+        <label><input type="checkbox" id="chkDrugs" checked /> PALS 急救與小兒常用藥物</label>
+      </div>
+    </section>
+
+    <!-- 題目容器 -->
+    <div id="quizContainer"></div>
+
+    <!-- 交卷與分數列 -->
+    <section class="action-bar" id="actionBar">
+      <div class="score-box" id="scoreDisplay">請填寫上方題目後按「送出批改」</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline" id="btnResetAns">清空作答</button>
+        <button type="button" class="btn btn-primary" id="btnGrade">送出批改</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      mode: 'practice', // 'practice' | 'exam'
+      unit: 'year',     // 'year' | 'month'
+      val: 4,
+      graded: false,
+      partGraded: { basic: false, intub: false, drugs: false },
+      results: {},      // qid -> boolean
+      questions: [],
+      metrics: null
+    };
+
+    const elAgeInput = document.getElementById('ageInput');
+    const elBtnPractice = document.getElementById('btnPractice');
+    const elBtnExam = document.getElementById('btnExam');
+    const elBtnManual = document.getElementById('btnManual');
+    const elBtnRandom = document.getElementById('btnRandom');
+    const elQuiz = document.getElementById('quizContainer');
+    const elStickyAge = document.getElementById('stickyAge');
+    const elStickyWeight = document.getElementById('stickyWeight');
+    const elBannerMode = document.getElementById('bannerModeTag');
+    const elScore = document.getElementById('scoreDisplay');
+
+    const chkBasic = document.getElementById('chkBasic');
+    const chkIntub = document.getElementById('chkIntub');
+    const chkDrugs = document.getElementById('chkDrugs');
+
+    function getPatientMetrics(unit, val) {
+      const ageYears = unit === 'month' ? val / 12 : val;
+      const ageMonths = unit === 'month' ? val : val * 12;
+
+      let weight, weightFormula;
+      if (unit === 'month') {
+        weight = 0.5 * val + 4;
+        weightFormula = '(0.5 × 月齡) + 4';
+      } else if (val <= 5) {
+        weight = 2 * val + 8;
+        weightFormula = '2 × 年齡 + 8 (1~5歲)';
+      } else {
+        weight = 3 * val + 7;
+        weightFormula = '3 × 年齡 + 7 (6~12歲)';
+      }
+      weight = Math.round(weight * 10) / 10;
+
+      let rule3388;
+      if (ageMonths <= 3) {
+        rule3388 = { group: 'NB~3M', meanHR: 140, badHR: 160, badRR: 60 };
+      } else if (ageYears <= 3) {
+        rule3388 = { group: '3M~3Y', meanHR: 120, badHR: 140, badRR: 40 };
+      } else if (ageYears <= 8) {
+        rule3388 = { group: '3Y~8Y', meanHR: 100, badHR: 120, badRR: 30 };
+      } else {
+        rule3388 = { group: '>8Y', meanHR: 80, badHR: 100, badRR: 20 };
+      }
+
+      const pulseSite = ageYears < 1 ? '肱動脈' : '頸或股動脈';
+      const needShoulderPad = ageYears < 3 ? '是' : '否';
+      const sbpLimit = Math.round(70 + ageYears * 2);
+
+      let bloodPerKg = 70;
+      if (ageYears < 1) bloodPerKg = 80;
+      else if (ageYears <= 3) bloodPerKg = 75;
+      const totalBlood = Math.round(bloodPerKg * weight);
+
+      let maintRate;
+      if (weight <= 10) maintRate = 4 * weight;
+      else if (weight <= 20) maintRate = 40 + 2 * (weight - 10);
+      else maintRate = 60 + 1 * (weight - 20);
+      maintRate = Math.round(maintRate * 10) / 10;
+
+      let endoSize, endoFormula;
+      if (ageMonths < 8) {
+        endoSize = 3;
+        endoFormula = '<8M 固定使用 3 號';
+      } else if (ageYears <= 2) {
+        endoSize = 3.5;
+        endoFormula = '8M~2Y 固定使用 3.5 號';
+      } else {
+        endoSize = Math.round((3.5 + ageYears / 4) * 100) / 100;
+        endoFormula = '3.5 + (年齡 / 4)';
+      }
+      const endoDepth = Math.round(((endoSize + 0.5) * 3) * 10) / 10;
+
+      return {
+        unit, val, ageYears, ageMonths,
+        weight, weightFormula,
+        rule3388, pulseSite, needShoulderPad, sbpLimit,
+        bloodPerKg, totalBlood, maintRate,
+        endoSize, endoFormula, endoDepth
+      };
+    }
+
+    function updateStickyBar(userTypedWeight = null) {
+      elStickyAge.textContent = state.unit === 'month'
+        ? `病人：${state.val} 個月大`
+        : `病人：${state.val} 歲兒童`;
+
+      if (state.mode === 'practice' || state.graded || state.partGraded.basic) {
+        elStickyWeight.textContent = `應有體重：${state.metrics.weight} kg`;
+      } else {
+        if (userTypedWeight !== null && userTypedWeight !== '') {
+          elStickyWeight.textContent = `你的體重作答：${userTypedWeight} kg`;
+        } else {
+          elStickyWeight.textContent = '應有體重：作答第 1 題後顯示';
+        }
+      }
+
+      if (state.mode === 'practice') {
+        elBannerMode.textContent = '練習版：顯示公式提示';
+        elBannerMode.className = 'mode-tag tag-practice';
+      } else {
+        elBannerMode.textContent = '測驗版：隱藏公式提示';
+        elBannerMode.className = 'mode-tag tag-exam';
+      }
+    }
+
+    function buildQuestions(m) {
+      const qs = [];
+
+      if (chkBasic.checked) {
+        qs.push(
+          {
+            section: 'basic', id: 'weight', type: 'number', tol: 0.2,
+            label: '1. 估算應有體重', unit: 'kg',
+            hint: `公式：${m.weightFormula}`,
+            answer: m.weight,
+            explain: `${m.weightFormula} = ${m.weight} kg`
+          },
+          {
+            section: 'basic', id: 'sbp', type: 'number', tol: 2,
+            label: '2. 低血壓收縮壓界線（< 此數值）', unit: 'mmHg',
+            hint: '公式：70 + 年齡 × 2',
+            answer: m.sbpLimit,
+            explain: `70 + (${m.ageYears.toFixed(2)} × 2) ≈ ${m.sbpLimit} mmHg`
+          },
+          {
+            section: 'basic', id: 'rule3388', type: 'dual',
+            label: '3. 3388 Rule：異常心跳 (Bad HR) 與 異常呼吸 (Bad RR)',
+            hint: `查表區間 ${m.rule3388.group}（NB~3M:160/60｜3M~3Y:140/40｜3Y~8Y:120/30｜>8Y:100/20）`,
+            fields: [
+              { key: 'hr', subLabel: 'Bad HR', unit: '次/分', answer: m.rule3388.badHR, tol: 0 },
+              { key: 'rr', subLabel: 'Bad RR', unit: '次/分', answer: m.rule3388.badRR, tol: 0 }
+            ],
+            explain: `區間 ${m.rule3388.group} → Bad HR = ${m.rule3388.badHR}、Bad RR = ${m.rule3388.badRR}`
+          },
+          {
+            section: 'basic', id: 'pulseSite', type: 'choice',
+            label: '4. 無反應時檢查脈搏位置',
+            options: ['肱動脈', '頸或股動脈', '橈動脈'],
+            hint: '查表：<1歲檢查肱動脈；>1歲檢查頸或股動脈',
+            answer: m.pulseSite,
+            explain: `${m.ageYears < 1 ? '<1歲' : '≥1歲'} → 檢查 ${m.pulseSite}`
+          },
+          {
+            section: 'basic', id: 'pad', type: 'choice',
+            label: '5. 平躺時是否需要墊肩？',
+            options: ['是', '否'],
+            hint: '原則：小於 3 歲平躺時需墊肩',
+            answer: m.needShoulderPad,
+            explain: `${m.ageYears < 3 ? '<3歲需墊肩' : '≥3歲不需墊肩'} → ${m.needShoulderPad}`
+          },
+          {
+            section: 'basic', id: 'bloodVol', type: 'number', tol: 15,
+            label: '6. 預估小兒總血量（依估算體重）', unit: 'mL',
+            hint: `公式：嬰兒 80 / 1~3歲 75 / 3歲以上 70 mL/kg（本題 ${m.bloodPerKg} mL/kg）`,
+            answer: m.totalBlood,
+            explain: `${m.bloodPerKg} mL/kg × ${m.weight} kg = ${m.totalBlood} mL`
+          },
+          {
+            section: 'basic', id: 'maintRate', type: 'number', tol: 1,
+            label: '7. 每日維持輸液速度（4-2-1 法則）', unit: 'ml/hr',
+            hint: '公式：第1個10kg×4 + 第2個10kg×2 + 其餘×1 ml/kg/hr',
+            answer: m.maintRate,
+            explain: `依體重 ${m.weight} kg 計算 = ${m.maintRate} ml/hr`
+          }
+        );
+      }
+
+      if (chkIntub.checked) {
+        qs.push(
+          {
+            section: 'intub', id: 'blade', type: 'choice',
+            label: '1. 小兒插管優先選擇喉頭鏡葉片',
+            options: ['直式', '彎式'],
+            hint: ' 小兒插管流程：選擇直式葉片',
+            answer: '直式',
+            explain: '小兒插管流程選擇「直式」葉片'
+          },
+          {
+            section: 'intub', id: 'endoSize', type: 'number', tol: 0.25,
+            label: '2. 有氣囊氣管內管 (Endo) 號數', unit: '號',
+            hint: `公式：${m.endoFormula}`,
+            answer: m.endoSize,
+            explain: `${m.endoFormula} → ${m.endoSize} 號`
+          },
+          {
+            section: 'intub', id: 'endoDepth', type: 'number', tol: 0.8,
+            label: '3. 氣管內管固定深度', unit: 'cm',
+            hint: '公式：(有 cuff 號數 + 0.5) × 3',
+            answer: m.endoDepth,
+            explain: `(${m.endoSize} + 0.5) × 3 = ${m.endoDepth} cm`
+          },
+          {
+            section: 'intub', id: 'ketamine', type: 'number', tol: 0.5,
+            label: '4. 氣管內管前置給藥 Ketamine 劑量', unit: 'mg',
+            hint: '公式：1 mg/kg IV',
+            answer: m.weight,
+            explain: `1 mg/kg × ${m.weight} kg = ${m.weight} mg`
+          },
+          {
+            section: 'intub', id: 'surgAirway', type: 'choice',
+            label: '5. 困難呼吸道之外科呼吸道首選',
+            options: ['環甲膜針刺術', '環甲膜切開術'],
+            hint: '原則：>12歲才適合環甲膜切開術，小兒採環甲膜針刺術',
+            answer: '環甲膜針刺術',
+            explain: '≤12歲小兒應採「環甲膜針刺術」'
+          },
+          {
+            section: 'intub', id: 'needleDecomp', type: 'choice', vertical: true,
+            label: '6. 小兒外傷張力性氣胸針刺減壓位置',
+            options: ['14#、鎖骨中線第2肋間（第3肋骨上緣）', '14#、腋中線前側第5肋間（第6肋骨上緣）'],
+            hint: '小兒外傷流程：14#、鎖骨中線第2肋間（沿第3肋骨上緣刺入）',
+            answer: '14#、鎖骨中線第2肋間（第3肋骨上緣）',
+            explain: '小兒針刺減壓位置為「鎖骨中線第2肋間（沿第3肋骨上緣）」'
+          }
+        );
+      }
+
+      if (chkDrugs.checked) {
+        const epiDilMl = Math.min(Math.round(m.weight * 0.1 * 100) / 100, 10);
+        const epiEndoMl = Math.min(Math.round(m.weight * 0.1 * 100) / 100, 2.5);
+        const amioMg = Math.min(Math.round(m.weight * 5 * 10) / 10, 300);
+        const lidoIV = Math.min(Math.round(m.weight * 1 * 10) / 10, 100);
+        const lidoEndo = Math.min(Math.round(m.weight * 2 * 10) / 10, 100);
+        const aden1 = Math.min(Math.round(m.weight * 0.1 * 100) / 100, 6);
+        const aden2 = Math.min(Math.round(m.weight * 0.2 * 100) / 100, 12);
+        const atroRaw = m.weight * 0.02;
+        const atroMg = Math.round(Math.max(0.1, Math.min(atroRaw, 0.5)) * 100) / 100;
+        const shockFluid = Math.round(m.weight * 20);
+        const defib1 = Math.min(Math.round(m.weight * 2), 200);
+        const defib2 = Math.min(Math.round(m.weight * 4), 200);
+        const d10wMl = Math.round(m.weight * 5);
+        const midazMg = Math.min(Math.round(m.weight * 0.1 * 100) / 100, 10);
+
+        qs.push(
+          {
+            section: 'drugs', id: 'shockFluid', type: 'number', tol: 10,
+            label: '1. 小兒休克首次 N/S 靜脈輸液量', unit: 'mL',
+            hint: '公式：N/S 20 ml/kg',
+            answer: shockFluid,
+            explain: `20 ml/kg × ${m.weight} kg = ${shockFluid} mL`
+          },
+          {
+            section: 'drugs', id: 'defib', type: 'dual',
+            label: '2. OHCA 無脈非同步去顫能量（第一劑 & 第二劑）',
+            hint: '公式：第一劑 2 J/kg → 第二劑 4 J/kg（最高不超過 200J）',
+            fields: [
+              { key: 'd1', subLabel: '第一劑', unit: 'J', answer: defib1, tol: 2 },
+              { key: 'd2', subLabel: '第二劑', unit: 'J', answer: defib2, tol: 2 }
+            ],
+            explain: `第一劑 2×${m.weight}=${defib1} J ｜ 第二劑 4×${m.weight}=${defib2} J`
+          },
+          {
+            section: 'drugs', id: 'epi', type: 'dual',
+            label: '3. OHCA Epinephrine（IV/IO 稀釋液 & 小兒 ENDO 原汁）',
+            hint: 'IV/IO 稀釋(1:10000)：0.1 ml/kg (Max 10ml) ｜ 小兒 ENDO 原汁：0.1 ml/kg (Max 2.5ml)',
+            fields: [
+              { key: 'iv', subLabel: 'IV/IO 稀釋液', unit: 'mL', answer: epiDilMl, tol: 0.1 },
+              { key: 'endo', subLabel: 'ENDO 原汁', unit: 'mL', answer: epiEndoMl, tol: 0.1 }
+            ],
+            explain: `IV/IO 稀釋：${epiDilMl} mL (Max 10mL) ｜ ENDO 原汁：${epiEndoMl} mL (Max 2.5mL)`
+          },
+          {
+            section: 'drugs', id: 'amio', type: 'number', tol: 2,
+            label: '4. OHCA Amiodarone IV/IO 單次劑量', unit: 'mg',
+            hint: '公式：5 mg/kg（單次不超過成人 300 mg）',
+            answer: amioMg,
+            explain: `5 mg/kg × ${m.weight} kg = ${amioMg} mg（Max 300 mg）`
+          },
+          {
+            section: 'drugs', id: 'lidocaine', type: 'dual',
+            label: '5. OHCA Lidocaine（IV/IO & ENDO 劑量）',
+            hint: 'IV/IO：1 mg/kg ｜ ENDO：2 mg/kg（皆 Max 100 mg）',
+            fields: [
+              { key: 'iv', subLabel: 'IV/IO', unit: 'mg', answer: lidoIV, tol: 1 },
+              { key: 'endo', subLabel: 'ENDO', unit: 'mg', answer: lidoEndo, tol: 1 }
+            ],
+            explain: `IV/IO：${lidoIV} mg ｜ ENDO：${lidoEndo} mg（Max 100 mg）`
+          },
+          {
+            section: 'drugs', id: 'adenosine', type: 'dual',
+            label: '6. 頻脈 Adenosine IVP（第一劑 & 第二劑）',
+            hint: '公式：第一劑 0.1 mg/kg (Max 6mg) ｜ 第二劑 0.2 mg/kg (Max 12mg)',
+            fields: [
+              { key: 'd1', subLabel: '第一劑', unit: 'mg', answer: aden1, tol: 0.1 },
+              { key: 'd2', subLabel: '第二劑', unit: 'mg', answer: aden2, tol: 0.1 }
+            ],
+            explain: `第一劑：${aden1} mg (Max 6mg) ｜ 第二劑：${aden2} mg (Max 12mg)`
+          },
+          {
+            section: 'drugs', id: 'atropine', type: 'number', tol: 0.02,
+            label: '7. 緩脈 Atropine IV/IO（注意上下限！）', unit: 'mg',
+            hint: '公式：0.02 mg/kg（Min：0.1 mg，Max：0.5 mg）',
+            answer: atroMg,
+            explain: `0.02 × ${m.weight} = ${atroRaw.toFixed(2)} mg → 套用 Min 0.1 / Max 0.5 = ${atroMg} mg`
+          },
+          {
+            section: 'drugs', id: 'd10w', type: 'number', tol: 5,
+            label: '8. 小兒低血糖 (<60) D10W IV 劑量', unit: 'mL',
+            hint: '公式：小兒 5 ml/kg（新生兒 <45 給 2 ml/kg）',
+            answer: d10wMl,
+            explain: `5 ml/kg × ${m.weight} kg = ${d10wMl} mL`
+          },
+          {
+            section: 'drugs', id: 'midazolam', type: 'number', tol: 0.1,
+            label: '9. 癲癇 Midazolam IM 劑量', unit: 'mg',
+            hint: '公式：0.1 mg/kg IM（Max 10 mg）',
+            answer: midazMg,
+            explain: `0.1 mg/kg × ${m.weight} kg = ${midazMg} mg`
+          }
+        );
+      }
+
+      return qs;
+    }
+
+    function renderQuiz() {
+      state.metrics = getPatientMetrics(state.unit, state.val);
+      state.questions = buildQuestions(state.metrics);
+      state.graded = false;
+      state.partGraded = { basic: false, intub: false, drugs: false };
+      state.results = {};
+      updateStickyBar(null);
+
+      elScore.textContent = `共 ${state.questions.length} 題（點選題即選即改，輸入題可依各 Part 送出批改）`;
+
+      const sections = [
+        { key: 'basic', title: 'Part 1：基礎體重、生命徵象查表與輸液公式', cls: 'head-basic', btnLabel: '送出批改 Part 1' },
+        { key: 'intub', title: 'Part 2：小兒插管與呼吸道處置', cls: 'head-intub', btnLabel: '送出批改 Part 2' },
+        { key: 'drugs', title: 'Part 3：PALS 急救與小兒常用藥物劑量', cls: 'head-drugs', btnLabel: '送出批改 Part 3' }
+      ];
+
+      elQuiz.innerHTML = sections.map(sec => {
+        const items = state.questions.filter(q => q.section === sec.key);
+        if (items.length === 0) return '';
+        return `
+          <section class="q-section" data-sec="${sec.key}">
+            <div class="q-sec-head ${sec.cls}">
+              <span>${sec.title}</span>
+              <span>${items.length} 題</span>
+            </div>
+            <div class="q-list">
+              ${items.map(q => {
+                let bodyHtml = '';
+                if (q.type === 'number') {
+                  bodyHtml = `
+                    <div class="q-input-row">
+                      <input type="number" inputmode="decimal" step="any" data-qid="${q.id}" placeholder="輸入數值" />
+                      ${q.unit ? `<span class="q-unit">${q.unit}</span>` : ''}
+                    </div>`;
+                } else if (q.type === 'dual') {
+                  bodyHtml = `
+                    <div class="dual-inputs">
+                      ${q.fields.map(f => `
+                        <div>
+                          <div class="sub-field-label">${f.subLabel}</div>
+                          <div class="q-input-row">
+                            <input type="number" inputmode="decimal" step="any" data-qid="${q.id}" data-fkey="${f.key}" placeholder="輸入數值" />
+                            <span class="q-unit">${f.unit}</span>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>`;
+                } else if (q.type === 'choice') {
+                  bodyHtml = `
+                    <div class="tap-group ${q.vertical ? 'vertical' : ''}" data-choice-qid="${q.id}">
+                      ${q.options.map(o => `<button type="button" class="tap-btn" data-val="${o}">${o}</button>`).join('')}
+                    </div>`;
+                }
+
+                const hintHtml = state.mode === 'practice'
+                  ? `<div class="q-hint">💡 ${q.hint}</div>`
+                  : '';
+
+                return `
+                  <div class="q-item" id="card-${q.id}">
+                    <div class="q-label">${q.label}</div>
+                    ${hintHtml}
+                    ${bodyHtml}
+                    <div class="q-feedback hidden" id="fb-${q.id}"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="q-sec-foot">
+              <span class="part-score" id="part-score-${sec.key}">本區尚未批改（點選題會即時批改）</span>
+              <button type="button" class="btn-part-grade" data-grade-sec="${sec.key}">${sec.btnLabel}</button>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      // Bind live weight listener in Exam mode so sticky bar updates as user enters Q1
+      const qWeightInput = document.querySelector('input[data-qid="weight"]');
+      if (qWeightInput) {
+        qWeightInput.addEventListener('input', () => {
+          updateStickyBar(qWeightInput.value.trim());
+        });
+      }
+    }
+
+    function gradeSingleQuestion(q) {
+      const card = document.getElementById(`card-${q.id}`);
+      const fb = document.getElementById(`fb-${q.id}`);
+      let isCorrect = false;
+      let correctAnsText = '';
+
+      if (q.type === 'number') {
+        const input = document.querySelector(`input[data-qid="${q.id}"]`);
+        const raw = input ? input.value.trim() : '';
+        const num = parseFloat(raw);
+        if (raw !== '' && !isNaN(num) && Math.abs(num - q.answer) <= q.tol) {
+          isCorrect = true;
+        }
+        correctAnsText = `${q.answer}${q.unit ? ' ' + q.unit : ''}`;
+      } else if (q.type === 'dual') {
+        const allOk = q.fields.every(f => {
+          const input = document.querySelector(`input[data-qid="${q.id}"][data-fkey="${f.key}"]`);
+          const raw = input ? input.value.trim() : '';
+          const num = parseFloat(raw);
+          return raw !== '' && !isNaN(num) && Math.abs(num - f.answer) <= f.tol;
+        });
+        isCorrect = allOk;
+        correctAnsText = q.fields.map(f => `${f.subLabel} ${f.answer}${f.unit}`).join('、');
+      } else if (q.type === 'choice') {
+        const activeBtn = document.querySelector(`[data-choice-qid="${q.id}"] .tap-btn.active`);
+        const val = activeBtn ? activeBtn.dataset.val : '';
+        if (val === q.answer) isCorrect = true;
+        correctAnsText = q.answer;
+      }
+
+      state.results[q.id] = isCorrect;
+      card.classList.remove('correct', 'wrong');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+      if (isCorrect) {
+        card.classList.add('correct');
+        fb.classList.add('fb-ok');
+        fb.textContent = `✅ 正確！解析：${q.explain}`;
+      } else {
+        card.classList.add('wrong');
+        fb.classList.add('fb-err');
+        fb.textContent = `❌ 正解：${correctAnsText}（${q.explain}）`;
+      }
+      return isCorrect;
+    }
+
+    function refreshScoreSummaries() {
+      ['basic', 'intub', 'drugs'].forEach(secKey => {
+        const elPartScore = document.getElementById(`part-score-${secKey}`);
+        if (!elPartScore) return;
+        const secItems = state.questions.filter(q => q.section === secKey);
+        const gradedItems = secItems.filter(q => q.id in state.results);
+        if (gradedItems.length === 0) return;
+        const okCount = gradedItems.filter(q => state.results[q.id]).length;
+        if (state.partGraded[secKey]) {
+          const pct = Math.round((okCount / secItems.length) * 100);
+          elPartScore.textContent = `本區成績：${okCount} / ${secItems.length} 題正確（${pct} 分）`;
+        } else {
+          elPartScore.textContent = `已即時批改 ${gradedItems.length} 題（對 ${okCount} 題），其餘輸入題請按右側送出`;
+        }
+      });
+
+      const total = state.questions.length;
+      const gradedTotal = state.questions.filter(q => q.id in state.results).length;
+      const okTotal = state.questions.filter(q => state.results[q.id] === true).length;
+      if (gradedTotal === total && total > 0) {
+        const pct = Math.round((okTotal / total) * 100);
+        elScore.textContent = `總成績：${okTotal} / ${total} 題正確（${pct} 分）`;
+      } else if (gradedTotal > 0) {
+        elScore.textContent = `目前已批改 ${gradedTotal} / ${total} 題（答對 ${okTotal} 題）`;
+      }
+    }
+
+    function gradeSection(secKey) {
+      const items = state.questions.filter(q => q.section === secKey);
+      items.forEach(q => gradeSingleQuestion(q));
+      state.partGraded[secKey] = true;
+      refreshScoreSummaries();
+      updateStickyBar();
+    }
+
+    // Choice tap delegation (instant grade) + Per-Part grade button
+    elQuiz.addEventListener('click', (e) => {
+      const partBtn = e.target.closest('[data-grade-sec]');
+      if (partBtn) {
+        gradeSection(partBtn.dataset.gradeSec);
+        return;
+      }
+
+      const btn = e.target.closest('.tap-btn');
+      if (!btn) return;
+      const group = btn.closest('[data-choice-qid]');
+      if (!group) return;
+      group.querySelectorAll('.tap-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const qid = group.dataset.choiceQid;
+      const q = state.questions.find(item => item.id === qid);
+      if (q) {
+        gradeSingleQuestion(q);
+        refreshScoreSummaries();
+      }
+    });
+
+    function gradeQuiz() {
+      if (state.questions.length === 0) return;
+      state.questions.forEach(q => gradeSingleQuestion(q));
+      state.partGraded = { basic: true, intub: true, drugs: true };
+      state.graded = true;
+      refreshScoreSummaries();
+      updateStickyBar();
+    }
+
+    // Age unit direct tap buttons
+    document.getElementById('unitTapGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tap-btn');
+      if (!btn) return;
+      document.querySelectorAll('#unitTapGroup .tap-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.unit = btn.dataset.unit;
+    });
+
+    elBtnPractice.addEventListener('click', () => {
+      state.mode = 'practice';
+      elBtnPractice.classList.add('active');
+      elBtnExam.classList.remove('active');
+      renderQuiz();
+    });
+
+    elBtnExam.addEventListener('click', () => {
+      state.mode = 'exam';
+      elBtnExam.classList.add('active');
+      elBtnPractice.classList.remove('active');
+      renderQuiz();
+    });
+
+    elBtnManual.addEventListener('click', () => {
+      let val = parseInt(elAgeInput.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > 12) val = 12;
+      elAgeInput.value = val;
+      state.val = val;
+      renderQuiz();
+    });
+
+    elBtnRandom.addEventListener('click', () => {
+      const unit = Math.random() < 0.35 ? 'month' : 'year';
+      const val = unit === 'month'
+        ? Math.floor(Math.random() * 11) + 1
+        : Math.floor(Math.random() * 12) + 1;
+      state.unit = unit;
+      state.val = val;
+      document.querySelectorAll('#unitTapGroup .tap-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.unit === unit);
+      });
+      elAgeInput.value = val;
+      renderQuiz();
+    });
+
+    [chkBasic, chkIntub, chkDrugs].forEach(chk => {
+      chk.addEventListener('change', renderQuiz);
+    });
+
+    document.getElementById('btnGrade').addEventListener('click', gradeQuiz);
+    document.getElementById('btnResetAns').addEventListener('click', renderQuiz);
+
+    renderQuiz();
+  </script>
+</body>
+</html>
