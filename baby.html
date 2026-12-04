@@ -568,7 +568,37 @@
 
       const pulseSite = ageYears < 1 ? '肱動脈' : '頸或股動脈';
       const needShoulderPad = ageYears < 3 ? '是' : '否';
-      const sbpLimit = Math.round(70 + ageYears * 2);
+
+      let sbpLimit, sbpExplain;
+      if (unit === 'month') {
+        sbpLimit = 70;
+        sbpExplain = '<1歲低血壓界線為 < 70 mmHg';
+      } else if (val <= 10) {
+        sbpLimit = 70 + val * 2;
+        sbpExplain = `1~10歲：70 + (2 × ${val}) = ${sbpLimit} mmHg`;
+      } else {
+        sbpLimit = 90;
+        sbpExplain = '10歲以上低血壓界線固定為 90 mmHg';
+      }
+
+      let lmaAnswer, lmaAlts = [];
+      if (weight < 5) {
+        lmaAnswer = '1 號（粉）';
+      } else if (weight < 10) {
+        lmaAnswer = '1.5 號（灰）';
+      } else if (weight === 10) {
+        lmaAnswer = '2 號（白）';
+        lmaAlts = ['1.5 號（灰）'];
+      } else if (weight < 25) {
+        lmaAnswer = '2 號（白）';
+      } else if (weight === 25) {
+        lmaAnswer = '2.5 號（藍）';
+        lmaAlts = ['2 號（白）'];
+      } else if (weight < 35) {
+        lmaAnswer = '2.5 號（藍）';
+      } else {
+        lmaAnswer = '3 號（黃）';
+      }
 
       let bloodPerKg = 70;
       if (ageYears < 1) bloodPerKg = 80;
@@ -597,7 +627,8 @@
       return {
         unit, val, ageYears, ageMonths,
         weight, weightFormula,
-        rule3388, pulseSite, needShoulderPad, sbpLimit,
+        rule3388, pulseSite, needShoulderPad, sbpLimit, sbpExplain,
+        lmaAnswer, lmaAlts,
         bloodPerKg, totalBlood, maintRate,
         endoSize, endoFormula, endoDepth
       };
@@ -642,9 +673,9 @@
           {
             section: 'basic', id: 'sbp', type: 'number', tol: 2,
             label: '2. 低血壓收縮壓界線（< 此數值）', unit: 'mmHg',
-            hint: '公式：70 + 年齡 × 2',
+            hint: '1~10歲：70 + (2 × 年齡)；10歲以上固定 90 mmHg（<1歲：70 mmHg）',
             answer: m.sbpLimit,
-            explain: `70 + (${m.ageYears.toFixed(2)} × 2) ≈ ${m.sbpLimit} mmHg`
+            explain: m.sbpExplain
           },
           {
             section: 'basic', id: 'rule3388', type: 'dual',
@@ -735,6 +766,15 @@
             hint: '小兒外傷流程：14#、鎖骨中線第2肋間（沿第3肋骨上緣刺入）',
             answer: '14#、鎖骨中線第2肋間（第3肋骨上緣）',
             explain: '小兒針刺減壓位置為「鎖骨中線第2肋間（沿第3肋骨上緣）」'
+          },
+          {
+            section: 'intub', id: 'lmaIgel', type: 'choice',
+            label: '7. 聲門上呼吸道 LMA / i-gel 尺寸選擇（依估算體重）',
+            options: ['1 號（粉）', '1.5 號（灰）', '2 號（白）', '2.5 號（藍）', '3 號（黃）'],
+            hint: '對照表：<5kg:1(粉)｜5-10kg:1.5(灰)｜10-25kg:2(白)｜25-35kg:2.5(藍)｜35-50kg:3(黃)',
+            answer: m.lmaAnswer,
+            acceptAlts: m.lmaAlts,
+            explain: `體重 ${m.weight} kg → 選擇 ${m.lmaAnswer}${m.weight <= 20 ? '（注意：<20kg 需留意會厭折疊風險）' : ''}`
           }
         );
       }
@@ -948,7 +988,7 @@
       } else if (q.type === 'choice') {
         const activeBtn = document.querySelector(`[data-choice-qid="${q.id}"] .tap-btn.active`);
         const val = activeBtn ? activeBtn.dataset.val : '';
-        if (val === q.answer) isCorrect = true;
+        if (val === q.answer || (q.acceptAlts && q.acceptAlts.includes(val))) isCorrect = true;
         correctAnsText = q.answer;
       }
 
