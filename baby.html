@@ -128,14 +128,27 @@
     }
     .chip-age { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .chip-wt { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+    /* Clickable mode tag (switch version from sticky bar) */
     .mode-tag {
       padding: 5px 10px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.05s;
     }
-    .tag-practice { background: var(--primary-soft); color: var(--primary-dark); }
-    .tag-exam { background: var(--danger-soft); color: var(--danger); }
+    .mode-tag:active { transform: translateY(1px); }
+    .tag-practice { background: var(--primary-soft); color: var(--primary-dark); border-color: #6ee7b7; }
+    .tag-exam { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
+    .mode-tag .tag-swap {
+      display: inline-block;
+      margin-left: 4px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
 
     main {
       max-width: 1100px;
@@ -552,14 +565,16 @@
     </div>
   </header>
 
-  <!-- 頂部浮動凍結列：年齡與體重隨時可見 -->
+  <!-- 頂部浮動凍結列：年齡與體重隨時可見；模式標籤可直接點擊切換 -->
   <div class="sticky-bar" id="stickyBar">
     <div class="sticky-inner">
       <div class="sticky-info">
         <span class="sticky-chip chip-age" id="stickyAge">病人：4 歲兒童</span>
         <span class="sticky-chip chip-wt" id="stickyWeight">應有體重：16 kg</span>
       </div>
-      <span class="mode-tag tag-practice" id="bannerModeTag">練習版：顯示公式提示</span>
+      <button type="button" class="mode-tag tag-practice" id="bannerModeTag" title="點擊切換版本">
+        練習版：顯示公式提示<span class="tag-swap">⇄</span>
+      </button>
     </div>
   </div>
 
@@ -745,12 +760,21 @@
       }
 
       if (state.mode === 'practice') {
-        elBannerMode.textContent = '練習版：顯示公式提示';
+        elBannerMode.innerHTML = '練習版：顯示公式提示<span class="tag-swap">⇄</span>';
         elBannerMode.className = 'mode-tag tag-practice';
+        elBannerMode.title = '點擊切換為測驗版（隱藏公式提示）';
       } else {
-        elBannerMode.textContent = '測驗版：隱藏公式提示';
+        elBannerMode.innerHTML = '測驗版：隱藏公式提示<span class="tag-swap">⇄</span>';
         elBannerMode.className = 'mode-tag tag-exam';
+        elBannerMode.title = '點擊切換為練習版（顯示公式提示）';
       }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      elBtnPractice.classList.toggle('active', mode === 'practice');
+      elBtnExam.classList.toggle('active', mode === 'exam');
+      renderQuiz();
     }
 
     // 固定提示（原本是固定答案的題目，改成 Part 提示文字）
@@ -1248,18 +1272,12 @@
       state.unit = btn.dataset.unit;
     });
 
-    elBtnPractice.addEventListener('click', () => {
-      state.mode = 'practice';
-      elBtnPractice.classList.add('active');
-      elBtnExam.classList.remove('active');
-      renderQuiz();
-    });
+    elBtnPractice.addEventListener('click', () => setMode('practice'));
+    elBtnExam.addEventListener('click', () => setMode('exam'));
 
-    elBtnExam.addEventListener('click', () => {
-      state.mode = 'exam';
-      elBtnExam.classList.add('active');
-      elBtnPractice.classList.remove('active');
-      renderQuiz();
+    // Sticky bar mode tag: clickable to toggle version
+    elBannerMode.addEventListener('click', () => {
+      setMode(state.mode === 'practice' ? 'exam' : 'practice');
     });
 
     elBtnManual.addEventListener('click', () => {
