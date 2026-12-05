@@ -295,6 +295,30 @@
     .head-intub { background: var(--purple-soft); color: var(--purple); }
     .head-drugs { background: var(--warn-soft); color: #b45309; }
 
+    /* Fixed reminder cards inside section */
+    .sec-reminders {
+      padding: 12px 14px 0;
+      display: grid;
+      gap: 8px;
+    }
+    .reminder-card {
+      border: 1px solid #ddd6fe;
+      background: #f5f3ff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #5b21b6;
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .reminder-card .r-icon {
+      flex: 0 0 auto;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
     .q-sec-foot {
       padding: 12px 16px;
       background: var(--surface-2);
@@ -382,6 +406,32 @@
       white-space: nowrap;
     }
 
+    /* Small inline grade button next to inputs */
+    .btn-mini-grade {
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 52px;
+      padding: 6px 10px;
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+    .btn-mini-grade:hover { background: var(--primary-soft); }
+    .btn-mini-grade:active { transform: translateY(1px); }
+
+    /* Single grade button under dual-input block */
+    .dual-grade-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
     /* Dual Inputs for 1st/2nd doses */
     .dual-inputs {
       display: grid;
@@ -393,6 +443,51 @@
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 4px;
+    }
+
+    /* Range slider question */
+    .range-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .range-value-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .range-value-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0 2px;
+    }
+    .range-auto-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .q-feedback {
@@ -658,6 +753,15 @@
       }
     }
 
+    // 固定提示（原本是固定答案的題目，改成 Part 提示文字）
+    const sectionReminders = {
+      intub: [
+        { icon: '🫁', text: '小兒插管流程：選擇「直式」葉片。' },
+        { icon: '🩺', text: '困難呼吸道之外科呼吸道首選：「環甲膜針刺術」（≤12 歲不建議環甲膜切開術）。' },
+        { icon: '💉', text: '小兒外傷張力性氣胸針刺減壓位置：「14#、鎖骨中線第 2 肋間（沿第 3 肋骨上緣刺入）」。' }
+      ]
+    };
+
     function buildQuestions(m) {
       const qs = [];
 
@@ -723,53 +827,33 @@
       if (chkIntub.checked) {
         qs.push(
           {
-            section: 'intub', id: 'blade', type: 'choice',
-            label: '1. 小兒插管優先選擇喉頭鏡葉片',
-            options: ['直式', '彎式'],
-            hint: ' 小兒插管流程：選擇直式葉片',
-            answer: '直式',
-            explain: '小兒插管流程選擇「直式」葉片'
-          },
-          {
-            section: 'intub', id: 'endoSize', type: 'number', tol: 0.25,
-            label: '2. 有氣囊氣管內管 (Endo) 號數', unit: '號',
+            section: 'intub', id: 'endoSize', type: 'range',
+            label: '1. 有氣囊氣管內管 (Endo) 號數', unit: '號',
             hint: `公式：${m.endoFormula}`,
+            min: 1, max: 7, step: 0.5, decimals: 1,
             answer: m.endoSize,
+            tol: 0.25,
             explain: `${m.endoFormula} → ${m.endoSize} 號`
           },
           {
-            section: 'intub', id: 'endoDepth', type: 'number', tol: 0.8,
-            label: '3. 氣管內管固定深度', unit: 'cm',
+            section: 'intub', id: 'endoDepth', type: 'range',
+            label: '2. 氣管內管固定深度', unit: 'cm',
             hint: '公式：(有 cuff 號數 + 0.5) × 3',
+            min: 4.5, max: 21, step: 0.5, decimals: 1,
             answer: m.endoDepth,
+            tol: 0.8,
             explain: `(${m.endoSize} + 0.5) × 3 = ${m.endoDepth} cm`
           },
           {
             section: 'intub', id: 'ketamine', type: 'number', tol: 0.5,
-            label: '4. 氣管內管前置給藥 Ketamine 劑量', unit: 'mg',
+            label: '3. 氣管內管前置給藥 Ketamine 劑量', unit: 'mg',
             hint: '公式：1 mg/kg IV',
             answer: m.weight,
             explain: `1 mg/kg × ${m.weight} kg = ${m.weight} mg`
           },
           {
-            section: 'intub', id: 'surgAirway', type: 'choice',
-            label: '5. 困難呼吸道之外科呼吸道首選',
-            options: ['環甲膜針刺術', '環甲膜切開術'],
-            hint: '原則：>12歲才適合環甲膜切開術，小兒採環甲膜針刺術',
-            answer: '環甲膜針刺術',
-            explain: '≤12歲小兒應採「環甲膜針刺術」'
-          },
-          {
-            section: 'intub', id: 'needleDecomp', type: 'choice', vertical: true,
-            label: '6. 小兒外傷張力性氣胸針刺減壓位置',
-            options: ['14#、鎖骨中線第2肋間（第3肋骨上緣）', '14#、腋中線前側第5肋間（第6肋骨上緣）'],
-            hint: '小兒外傷流程：14#、鎖骨中線第2肋間（沿第3肋骨上緣刺入）',
-            answer: '14#、鎖骨中線第2肋間（第3肋骨上緣）',
-            explain: '小兒針刺減壓位置為「鎖骨中線第2肋間（沿第3肋骨上緣）」'
-          },
-          {
             section: 'intub', id: 'lmaIgel', type: 'choice',
-            label: '7. 聲門上呼吸道 LMA / i-gel 尺寸選擇（依估算體重）',
+            label: '4. 聲門上呼吸道 LMA / i-gel 尺寸選擇（依估算體重）',
             options: ['1 號（粉）', '1.5 號（灰）', '2 號（白）', '2.5 號（藍）', '3 號（黃）'],
             hint: '對照表：<5kg:1(粉)｜5-10kg:1.5(灰)｜10-25kg:2(白)｜25-35kg:2.5(藍)｜35-50kg:3(黃)',
             answer: m.lmaAnswer,
@@ -896,12 +980,29 @@
       elQuiz.innerHTML = sections.map(sec => {
         const items = state.questions.filter(q => q.section === sec.key);
         if (items.length === 0) return '';
+
+        // 固定提示文字（Part 2）
+        let remindersHtml = '';
+        const reminders = sectionReminders[sec.key];
+        if (reminders && reminders.length > 0) {
+          remindersHtml = `
+            <div class="sec-reminders">
+              ${reminders.map(r => `
+                <div class="reminder-card">
+                  <span class="r-icon">${r.icon}</span>
+                  <span>${r.text}</span>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+
         return `
           <section class="q-section" data-sec="${sec.key}">
             <div class="q-sec-head ${sec.cls}">
               <span>${sec.title}</span>
               <span>${items.length} 題</span>
             </div>
+            ${remindersHtml}
             <div class="q-list">
               ${items.map(q => {
                 let bodyHtml = '';
@@ -910,6 +1011,7 @@
                     <div class="q-input-row">
                       <input type="number" inputmode="decimal" step="any" data-qid="${q.id}" placeholder="輸入數值" />
                       ${q.unit ? `<span class="q-unit">${q.unit}</span>` : ''}
+                      <button type="button" class="btn-mini-grade" data-grade-qid="${q.id}">批改</button>
                     </div>`;
                 } else if (q.type === 'dual') {
                   bodyHtml = `
@@ -923,6 +1025,24 @@
                           </div>
                         </div>
                       `).join('')}
+                    </div>
+                    <div class="dual-grade-row">
+                      <button type="button" class="btn-mini-grade" data-grade-qid="${q.id}">批改</button>
+                    </div>`;
+                } else if (q.type === 'range') {
+                  bodyHtml = `
+                    <div class="range-block">
+                      <div class="range-value-row">
+                        <span class="range-value-badge" id="range-val-${q.id}">--</span>
+                        <span class="q-unit">${q.unit || ''}</span>
+                        <span class="range-auto-hint">放開拉桿即自動批改</span>
+                      </div>
+                      <input type="range" class="range-slider" data-range-qid="${q.id}"
+                        min="${q.min}" max="${q.max}" step="${q.step}" value="${q.min}" />
+                      <div class="range-scale">
+                        <span>${q.min} ${q.unit || ''}</span>
+                        <span>${q.max} ${q.unit || ''}</span>
+                      </div>
                     </div>`;
                 } else if (q.type === 'choice') {
                   bodyHtml = `
@@ -960,6 +1080,34 @@
           updateStickyBar(qWeightInput.value.trim());
         });
       }
+
+      // Range slider: live value display on input, auto-grade on change (release)
+      elQuiz.querySelectorAll('input[data-range-qid]').forEach(slider => {
+        const qid = slider.dataset.rangeQid;
+        const badge = document.getElementById(`range-val-${qid}`);
+        const updateBadge = () => {
+          if (badge) badge.textContent = Number(slider.value).toFixed(1);
+        };
+        slider.addEventListener('input', updateBadge); // 拖動中只更新數值
+        slider.addEventListener('change', () => {      // 放開即自動批改
+          updateBadge();
+          const q = state.questions.find(item => item.id === qid);
+          if (q) {
+            gradeSingleQuestion(q);
+            refreshScoreSummaries();
+          }
+        });
+        updateBadge();
+      });
+    }
+
+    function getRangeValue(q) {
+      const slider = document.querySelector(`input[data-range-qid="${q.id}"]`);
+      if (!slider) return null;
+      const raw = slider.value;
+      if (raw === '') return null;
+      const num = parseFloat(raw);
+      return isNaN(num) ? null : num;
     }
 
     function gradeSingleQuestion(q) {
@@ -985,6 +1133,12 @@
         });
         isCorrect = allOk;
         correctAnsText = q.fields.map(f => `${f.subLabel} ${f.answer}${f.unit}`).join('、');
+      } else if (q.type === 'range') {
+        const num = getRangeValue(q);
+        if (num !== null && Math.abs(num - q.answer) <= q.tol) {
+          isCorrect = true;
+        }
+        correctAnsText = `${q.answer}${q.unit ? ' ' + q.unit : ''}`;
       } else if (q.type === 'choice') {
         const activeBtn = document.querySelector(`[data-choice-qid="${q.id}"] .tap-btn.active`);
         const val = activeBtn ? activeBtn.dataset.val : '';
@@ -1042,8 +1196,19 @@
       updateStickyBar();
     }
 
-    // Choice tap delegation (instant grade) + Per-Part grade button
+    // Choice tap delegation (instant grade) + Per-Part grade button + Mini grade button
     elQuiz.addEventListener('click', (e) => {
+      const miniGradeBtn = e.target.closest('[data-grade-qid]');
+      if (miniGradeBtn) {
+        const qid = miniGradeBtn.dataset.gradeQid;
+        const q = state.questions.find(item => item.id === qid);
+        if (q) {
+          gradeSingleQuestion(q);
+          refreshScoreSummaries();
+        }
+        return;
+      }
+
       const partBtn = e.target.closest('[data-grade-sec]');
       if (partBtn) {
         gradeSection(partBtn.dataset.gradeSec);
